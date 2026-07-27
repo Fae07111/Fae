@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>根号二 · 工作台</title>
+<style>
+:root {
+  --bg: #f5f0eb;
+  --sidebar-bg: #fff8f3;
+  --card-bg: #ffffff;
+  --primary: #e8826b;
+  --primary-light: #fce4dc;
+  --primary-dark: #d4664f;
+  --accent: #7bc4a4;
+  --accent-light: #d4f0e4;
+  --text: #3d3329;
+  --text-light: #8a7a68;
+  --text-muted: #b5a595;
+  --border: #ede4d9;
+  --shadow: 0 2px 12px rgba(180, 140, 100, 0.08);
+  --shadow-hover: 0 6px 24px rgba(180, 140, 100, 0.15);
+  --radius: 14px;
+  --radius-sm: 8px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ===== SIDEBAR ===== */
+.sidebar {
+  width: 220px;
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  height: 100vh;
+  z-index: 100;
+}
+
+.logo {
+  padding: 24px 20px 20px;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+}
+
+.logo-icon {
+  font-size: 28px;
+  margin-bottom: 4px;
+}
+
+.logo-title {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--primary);
+  letter-spacing: 1px;
+}
+
+.logo-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.nav {
+  flex: 1;
+  padding: 16px 12px;
+  overflow-y: auto;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  margin-bottom: 6px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.25s ease;
+  color: var(--text-light);
+  font-size: 14px;
+  font-weight: 500;
+  position: relative;
+}
+
+.nav-item:hover {
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
+.nav-item.active {
+  background: var(--primary);
+  color: #fff;
+  box-shadow: 0 3px 10px rgba(232, 130, 107, 0.3);
+}
+
+.nav-item .nav-icon {
+  font-size: 18px;
+  width: 24px;
+  text-align: center;
+}
+
+.nav-item .nav-badge {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: #ff6b6b;
+  color: #fff;
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 10px;
+  min-width: 18px;
+  text-align: center;
+}
+
+.nav-item.active .nav-badge {
+  background: rgba(255,255,255,0.3);
+}
+
+.sidebar-footer {
+  padding: 16px 20px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.update-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  border-radius: 50%;
+  margin-right: 4px;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+/* ===== MAIN ===== */
+.main {
+  flex: 1;
+  margin-left: 220px;
+  padding: 28px 32px;
+  max-width: calc(100% - 220px);
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.page-title {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.page-title .emoji {
+  margin-right: 8px;
+}
+
+.page-date {
+  font-size: 13px;
+  color: var(--text-muted);
+  background: var(--card-bg);
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+}
+
+/* ===== SECTIONS ===== */
+.section { display: none; }
+.section.active { display: block; }
+
+/* ===== CARDS ===== */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 18px;
+}
+
+.card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  transition: all 0.3s ease;
+  border: 1px solid var(--border);
+}
+
+.card:hover {
+  box-shadow: var(--shadow-hover);
+  transform: translateY(-2px);
+}
+
+.card-header {
+  padding: 16px 18px 12px;
+}
+
+.card-tag {
+  display: inline-block;
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.tag-hot { background: #ffe8e8; color: #e8533b; }
+.tag-new { background: #e8f7ee; color: #3ba665; }
+.tag-classic { background: #fff3e0; color: #e8943b; }
+.tag-hidden { background: #f0ebe3; color: #8b7355; }
+.tag-video { background: #e8f0ff; color: #4b7be8; }
+.tag-tip { background: #f3e8ff; color: #8b3be8; }
+.tag-budget { background: #fff8e1; color: #c9a020; }
+
+.card-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 6px;
+  line-height: 1.4;
+}
+
+.card-author {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.card-desc {
+  font-size: 13px;
+  color: var(--text-light);
+  line-height: 1.6;
+  margin-bottom: 12px;
+}
+
+.card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 18px;
+  border-top: 1px solid var(--border);
+  background: #faf7f3;
+}
+
+.card-source {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.card-rating {
+  font-size: 12px;
+  color: var(--primary);
+  font-weight: 600;
+}
+
+/* ===== PIG PET SECTION ===== */
+.pig-container {
+  display: flex;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+
+.pig-stage {
+  flex: 1;
+  min-width: 360px;
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  padding: 32px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.pig-scene {
+  position: relative;
+  width: 240px;
+  height: 240px;
+  margin: 0 auto 16px;
+}
+
+.pig-svg {
+  width: 100%;
+  height: 100%;
+  transition: all 0.5s ease;
+}
+
+.pig-name {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.pig-status {
+  font-size: 14px;
+  color: var(--text-light);
+  margin-bottom: 16px;
+}
+
+.pig-stats {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin-bottom: 20px;
+}
+
+.pig-stat {
+  text-align: center;
+}
+
+.pig-stat-num {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.pig-stat-label {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.pig-streak {
+  background: var(--primary-light);
+  border-radius: var(--radius-sm);
+  padding: 10px 16px;
+  font-size: 13px;
+  color: var(--primary-dark);
+  font-weight: 600;
+  display: inline-block;
+}
+
+/* Check-in buttons */
+.checkin-panel {
+  flex: 1;
+  min-width: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.checkin-card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  transition: all 0.3s ease;
+}
+
+.checkin-card:hover {
+  box-shadow: var(--shadow-hover);
+}
+
+.checkin-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+.checkin-exercise { background: #fff3e0; }
+.checkin-sleep { background: #e8f0ff; }
+
+.checkin-info {
+  flex: 1;
+}
+
+.checkin-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.checkin-detail {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.checkin-btn {
+  padding: 10px 20px;
+  border-radius: 10px;
+  border: none;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  white-space: nowrap;
+}
+
+.checkin-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-exercise {
+  background: var(--primary);
+  color: #fff;
+}
+.btn-exercise:hover:not(:disabled) {
+  background: var(--primary-dark);
+}
+
+.btn-sleep {
+  background: #4b7be8;
+  color: #fff;
+}
+.btn-sleep:hover:not(:disabled) {
+  background: #3a6bd8;
+}
+
+.btn-done {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* Food animation */
+.food-item {
+  position: absolute;
+  font-size: 24px;
+  animation: foodFloat 2s ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes foodFloat {
+  0% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-60px) scale(0.5); }
+}
+
+/* ===== TRAVEL ===== */
+.travel-card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  margin-bottom: 18px;
+}
+
+.travel-card-header {
+  padding: 18px 22px;
+  background: linear-gradient(135deg, var(--primary-light), #fff);
+  border-bottom: 1px solid var(--border);
+}
+
+.travel-card-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.travel-card-body {
+  padding: 18px 22px;
+}
+
+.itinerary-day {
+  display: flex;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px dashed var(--border);
+}
+
+.itinerary-day:last-child { border-bottom: none; }
+
+.day-label {
+  flex-shrink: 0;
+  width: 60px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--primary);
+  padding-top: 2px;
+}
+
+.day-content {
+  flex: 1;
+  font-size: 13px;
+  color: var(--text-light);
+  line-height: 1.7;
+}
+
+.food-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.food-item-card {
+  background: #faf7f3;
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+}
+
+.food-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.food-desc {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* ===== TIPS BOX ===== */
+.tips-box {
+  background: linear-gradient(135deg, #fff8f3, #fdf6f0);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  margin-bottom: 18px;
+}
+
+.tips-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 12px;
+}
+
+.tips-list {
+  list-style: none;
+  padding: 0;
+}
+
+.tips-list li {
+  font-size: 13px;
+  color: var(--text-light);
+  line-height: 1.8;
+  padding-left: 20px;
+  position: relative;
+}
+
+.tips-list li::before {
+  content: "▸";
+  position: absolute;
+  left: 0;
+  color: var(--primary);
+}
+
+/* ===== MAKEUP ===== */
+.makeup-card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.makeup-card:hover {
+  box-shadow: var(--shadow-hover);
+  transform: translateY(-2px);
+}
+
+.makeup-header {
+  padding: 14px 18px 10px;
+}
+
+.makeup-category {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+
+.makeup-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.makeup-price {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.makeup-body {
+  padding: 0 18px 14px;
+}
+
+.makeup-desc {
+  font-size: 13px;
+  color: var(--text-light);
+  line-height: 1.6;
+}
+
+.makeup-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 18px;
+  border-top: 1px solid var(--border);
+  background: #faf7f3;
+}
+
+.makeup-skin {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.makeup-rating {
+  font-size: 12px;
+  color: #e8943b;
+  font-weight: 600;
+}
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .sidebar { width: 60px; }
+  .logo-title, .logo-sub, .nav-item span:not(.nav-icon) { display: none; }
+  .main { margin-left: 60px; max-width: calc(100% - 60px); padding: 16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== SIDEBAR ===== -->
+<div class="sidebar">
+  <div class="logo">
+    <div class="logo-icon">🐷</div>
+    <div class="logo-title">根号二</div>
+    <div class="logo-sub">√2 Workbench</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-item active" data-section="novels">
+      <span class="nav-icon">📚</span>
+      <span>小说推荐</span>
+    </div>
+    <div class="nav-item" data-section="college">
+      <span class="nav-icon">🎓</span>
+      <span>上大学准备</span>
+    </div>
+    <div class="nav-item" data-section="pig">
+      <span class="nav-icon">🐷</span>
+      <span>锻炼&amp;早睡</span>
+      <span class="nav-badge" id="pigBadge">!</span>
+    </div>
+    <div class="nav-item" data-section="travel">
+      <span class="nav-icon">🏔️</span>
+      <span>桂林旅游</span>
+    </div>
+    <div class="nav-item" data-section="makeup">
+      <span class="nav-icon">💄</span>
+      <span>化妆好物</span>
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <span class="update-dot"></span>
+    每日自动更新
+  </div>
+</div>
+
+<!-- ===== MAIN ===== -->
+<div class="main">
+
+  <!-- ===== SECTION 1: NOVELS ===== -->
+  <div class="section active" id="novels">
+    <div class="page-header">
+      <div class="page-title"><span class="emoji">📚</span>高质量耽美小说推荐</div>
+      <div class="page-date" id="todayDate"></div>
+    </div>
+    <div class="tips-box">
+      <div class="tips-title">✨ 今日精选 · 全网热门</div>
+      <ul class="tips-list">
+        <li>数据来源：抖音 / 小红书 / 微博 / 晋江 / 长佩 热门推荐汇总</li>
+        <li>每日自动更新最新高质量书单，点击右上角日期查看更新时间</li>
+      </ul>
+    </div>
+    <div class="card-grid" id="novelGrid"></div>
+  </div>
+
+  <!-- ===== SECTION 2: COLLEGE ===== -->
+  <div class="section" id="college">
+    <div class="page-header">
+      <div class="page-title"><span class="emoji">🎓</span>上大学准备指南</div>
+      <div class="page-date">准大一新生必看</div>
+    </div>
+    <div class="tips-box">
+      <div class="tips-title">⚠️ 最重要的事</div>
+      <ul class="tips-list">
+        <li>证件资料用防水文件袋装好，随身携带，千万别塞行李箱托运！</li>
+        <li>学籍档案袋密封条绝对不能拆，丢了补办极其麻烦</li>
+        <li>大功率电器（电煮锅/电热毯/大功率吹风机）宿舍禁用，会被没收+处分</li>
+        <li>提前查学校官网：床铺尺寸、电器功率限制、是否允许床帘、快递点地址</li>
+      </ul>
+    </div>
+    <div class="card-grid" id="collegeGrid"></div>
+  </div>
+
+  <!-- ===== SECTION 3: PIG PET ===== -->
+  <div class="section" id="pig">
+    <div class="page-header">
+      <div class="page-title"><span class="emoji">🐷</span>锻炼 &amp; 早睡 · 小猪养成</div>
+      <div class="page-date" id="pigDate"></div>
+    </div>
+    <div class="pig-container">
+      <div class="pig-stage">
+        <div class="pig-scene" id="pigScene">
+          <svg class="pig-svg" id="pigSvg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <!-- Pig SVG will be injected by JS -->
+          </svg>
+        </div>
+        <div class="pig-name" id="pigName">小根号</div>
+        <div class="pig-status" id="pigStatus">等待你的签到投喂...</div>
+        <div class="pig-stats">
+          <div class="pig-stat">
+            <div class="pig-stat-num" id="statFood">0</div>
+            <div class="pig-stat-label">今日食物</div>
+          </div>
+          <div class="pig-stat">
+            <div class="pig-stat-num" id="statStreak">0</div>
+            <div class="pig-stat-label">连续天数</div>
+          </div>
+          <div class="pig-stat">
+            <div class="pig-stat-num" id="statTotal">0</div>
+            <div class="pig-stat-label">累计投喂</div>
+          </div>
+        </div>
+        <div class="pig-streak" id="streakDisplay">🔥 连续签到 0 天</div>
+      </div>
+      <div class="checkin-panel">
+        <div class="checkin-card">
+          <div class="checkin-icon checkin-exercise">🏃</div>
+          <div class="checkin-info">
+            <div class="checkin-title">每日锻炼 40 分钟</div>
+            <div class="checkin-detail">跑步、跳绳、健身操均可，动起来就好</div>
+          </div>
+          <button class="checkin-btn btn-exercise" id="btnExercise" onclick="checkin('exercise')">签到投喂</button>
+        </div>
+        <div class="checkin-card">
+          <div class="checkin-icon checkin-sleep">🌙</div>
+          <div class="checkin-info">
+            <div class="checkin-title">晚上 12 点前睡觉</div>
+            <div class="checkin-detail">第二天起床后补签，昨晚早睡了吗？</div>
+          </div>
+          <button class="checkin-btn btn-sleep" id="btnSleep" onclick="checkin('sleep')">签到投喂</button>
+        </div>
+        <div class="tips-box" style="margin-bottom:0;">
+          <div class="tips-title">🐷 小猪养成规则</div>
+          <ul class="tips-list">
+            <li>每完成一项签到，小猪获得一份食物（🍎 或 🥐）</li>
+            <li>两项都完成 = 小猪开心一整天，连续打卡加倍快乐</li>
+            <li>如果一天都没签到，小猪会饿肚子，连续断签小猪会生病</li>
+            <li>坚持签到，看着小猪从饥饿到圆润，养成好习惯！</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SECTION 4: TRAVEL ===== -->
+  <div class="section" id="travel">
+    <div class="page-header">
+      <div class="page-title"><span class="emoji">🏔️</span>桂林旅游攻略</div>
+      <div class="page-date">全网攻略汇总</div>
+    </div>
+    <div class="tips-box">
+      <div class="tips-title">🌟 桂林旅行核心信息</div>
+      <ul class="tips-list">
+        <li>最佳季节：4-10月（雨季山水丰盈），6-8月备防晒衣+驱蚊液</li>
+        <li>交通：高铁直达桂林北站，飞机可选两江机场；阳朔租电动车约30-40元/天</li>
+        <li>避坑：谨慎对待街边拉客的便宜游船；景区银饰、药材慎买；竹筏"加钱去未开发河段"多为套路</li>
+        <li>安全：遇龙河漂流勿站船头，手机装防水袋；龙脊梯田穿防滑鞋；溶洞内禁用闪光灯</li>
+      </ul>
+    </div>
+    <div id="travelContent"></div>
+  </div>
+
+  <!-- ===== SECTION 5: MAKEUP ===== -->
+  <div class="section" id="makeup">
+    <div class="page-header">
+      <div class="page-title"><span class="emoji">💄</span>平价化妆好物推荐</div>
+      <div class="page-date">学生党专享</div>
+    </div>
+    <div class="tips-box">
+      <div class="tips-title">💡 选购小贴士</div>
+      <ul class="tips-list">
+        <li>先做耳后测试再上脸，避免过敏</li>
+        <li>油皮慎选哑光类口红易拔干，干皮避开含酒精的定妆喷雾</li>
+        <li>建议选择分装试用后再入手正装，性价比更高</li>
+        <li>双十一/开学季各品牌有学生优惠，蹲直播间抢券更划算</li>
+      </ul>
+    </div>
+    <div class="card-grid" id="makeupGrid"></div>
+  </div>
+
+</div>
+
+<script>
+// ===== DATA =====
+const novels = [
+  // ===== 冷门古早神作 =====
+  { title: "遗世话晴秋", author: "十乔", tag: "hidden", tagText: "古早遗珠", desc: "兄弟文经典中的冷门战斗机。民国背景，情感浓烈到窒息，文字功底深厚，读完像经历了一场漫长的告别。", rating: "冷门封神", source: "古早党私藏" },
+  { title: "无声深处", author: "赭砚", tag: "hidden", tagText: "文笔封神", desc: "语言精炼到每一句都值得划线摘抄，情感深沉不浮夸。师生年上，克制与爆发之间的分寸感拿捏得炉火纯青。", rating: "9.0分", source: "老读者私推" },
+  { title: "野红莓", author: "Ashitaka", tag: "hidden", tagText: "文学级", desc: "文学素养极高的校园文。不是甜腻的青春爱情，而是带着粗粝感的成长疼痛。少年的矛盾、家庭的暗涌，写实到窒息。", rating: "9.2分", source: "被严重低估" },
+  { title: "一代城草", author: "柳满坡", tag: "hidden", tagText: "白月光", desc: "闷骚宅男男神攻×二缺阳光吐槽役受。早期小白大学校园文，受的情商和性格是全篇高光，无数读者的原耽白月光。", rating: "9.1分", source: "柳满坡冷门作" },
+  { title: "精打细算", author: "花满筛", tag: "hidden", tagText: "现实向", desc: "热情话痨银行职员×沉默建筑工穷小子。非常贴近底层生活的故事，甜到心悸、虐到骨碎。'就算幸福只剩骨灰，我都不放手。'", rating: "9.3分", source: "现实向神作" },
+
+  // ===== 小众作者·被严重低估 =====
+  { title: "我的狗哥", author: "天道酬勤", tag: "hidden", tagText: "宝藏作者", desc: "年上老板攻×小混混受。第一人称温暖小故事。狗哥为了陪小纪看病假装胃疼——'就这么追。'甜到人没了。", rating: "9.4分", source: "天道酬勤yyds" },
+  { title: "面具", author: "天道酬勤", tag: "hidden", tagText: "控制狂", desc: "控制狂腹黑攻×富二代傲慢受。攻有人格障碍和情感障碍，受动了真心后一败涂地。追妻火葬场，攻愿意交出控制权。", rating: "9.3分", source: "小众但后劲大" },
+  { title: "斯德哥尔摩综合症", author: "两仪式", tag: "hidden", tagText: "经典冷门", desc: "被无数资深读者反复提起却始终没火起来的作品。囚禁/强制/心理博弈，情感张力拉满，文字有种钝刀割肉的痛感。", rating: "9.0分", source: "口碑相传" },
+  { title: "对面相思", author: "困倚危楼", tag: "hidden", tagText: "古早虐文", desc: "风流多情美人攻×木讷深情平庸受。很短但虐得很爽。替身梗→囚禁→身份互换→追妻火葬场，要素齐全。", rating: "9.1分", source: "困倚危楼冷门" },
+  { title: "过气明星", author: "堪默", tag: "hidden", tagText: "作者退圈", desc: "不是典型娱乐圈文。作者当年粉丝不多、委屈说'没什么人读'，后来不写了。但文是真的好，安静却有力量。", rating: "9.0分", source: "绝版好文" },
+
+  // ===== 2025-2026新书·还没火 =====
+  { title: "医生，用你的信息素杀我试试？", author: "夏昕念", tag: "new", tagText: "ABO新血", desc: "清冷禁欲Alpha医生×伪装Omega的Enigma混混。稀有Enigma设定，神明与野兽的双向奔赴，极致拉扯。", rating: "2026新文", source: "晋江连载中" },
+  { title: "偷偷入", author: "KLBB", tag: "new", tagText: "换攻文", desc: "糙汉修车佬年下攻×温柔乡下主夫受。正牌攻是渣攻的亲弟弟，撞破奸情后选择沉默。烟火气治愈，偷偷相爱。", rating: "9.0分", source: "CP新作" },
+  { title: "湮没于他", author: "鱿点冰", tag: "new", tagText: "双向救赎", desc: "阴郁伪装变态攻×暴躁直男校霸受。狩猎颠倒的神作。'他不是喜欢被我打，他是喜欢我。'性张力拉满。", rating: "9.2分", source: "2026黑马" },
+  { title: "逾白知砚", author: "浔安顾奈", tag: "new", tagText: "破镜重圆", desc: "清冷医生受×阳光创业攻。一别七年，商圈重逢。年少错过→刻骨怨怼→抵死缠绵。强强爱恨，极致拉扯。", rating: "2026新书", source: "popo连载" },
+
+  // ===== 特殊题材·BE美学 =====
+  { title: "余生向海，归途无灯", author: "释怀已归", tag: "new", tagText: "BE美学", desc: "双CP/BE/阳光型抑郁症+救赎失败文学。从四张糖纸开始，在同一个殡仪馆结束。名字全成诅咒，虐到骨子里。", rating: "痛到窒息", source: "BE爱好者必入" },
+  { title: "似爱而非", author: "橙子雨", tag: "hidden", tagText: "强制爱", desc: "跋扈明星攻×健气深情富二代受。强制爱情节，受死后灵魂绑定攻，看着攻从无知到痛不欲生。相爱却阴阳相隔。", rating: "虐到心碎", source: "古早虐文经典" }
+];
+
+const collegeItems = [
+  { title: "录取通知书 + 高考准考证", category: "证件文件", tag: "tip", desc: "原件+复印件5份，用A4透明文件袋装好随身携带。准考证补办要回生源地，别丢！", source: "必备指数：★★★★★" },
+  { title: "身份证复印件 + 户口本复印件", category: "证件文件", tag: "tip", desc: "身份证正反面复印件5份（标注'仅限XX大学使用'），户口本首页+本人页各5份。", source: "必备指数：★★★★★" },
+  { title: "学籍档案 + 团员档案", category: "证件文件", tag: "tip", desc: "⚠️密封条千万不能拆！团员证+入团志愿书用于转团关系。丢了补办超麻烦。", source: "必备指数：★★★★★" },
+  { title: "证件照（1寸/2寸）", category: "证件文件", tag: "tip", desc: "红白蓝底各8张，记得要电子版存手机！大学四年填表、报名、考证都要用。", source: "必备指数：★★★★★" },
+  { title: "银行卡 + 现金", category: "证件文件", tag: "tip", desc: "学校发的缴费卡提前激活存学费！现金备500-800元应急（校园卡充值、买卧具）。", source: "必备指数：★★★★☆" },
+  { title: "床上用品", category: "宿舍生存", tag: "budget", desc: "床垫(90×200cm)、三件套×2套(1.2米床规格)、空调被+冬被、遮光床帘(1.4米三片式带蚊帐)。建议提前邮寄到校。", source: "建议提前7天德邦寄到" },
+  { title: "插线板 + USB台灯", category: "宿舍生存", tag: "budget", desc: "插线板买3米以上带USB接口(推荐公牛)；LED台灯选可充电款，熄灯后能用。宿舍插座永远不够！", source: "必备指数：★★★★★" },
+  { title: "收纳神器套装", category: "宿舍生存", tag: "budget", desc: "折叠小桌板(床上追剧/写作业)、收纳盒(桌面整洁)、静音耳塞(对付噪音)、除湿袋(南方防潮)。", source: "过来人强烈推荐" },
+  { title: "笔记本电脑", category: "学习装备", tag: "video", desc: "文科4K+轻薄本，工科6K+游戏本。提前了解专业软件需求。选课、做PPT、写论文全靠它。", source: "核心生产力工具" },
+  { title: "U盘 + 充电宝 + 耳机", category: "学习装备", tag: "budget", desc: "U盘64G起步(建议闪迪)；充电宝2万毫安(教室插座靠抢)；耳机宿舍公共场合必备避免社死。", source: "必备指数：★★★★☆" },
+  { title: "军训保命包", category: "军训专用", tag: "tip", desc: "高倍防晒霜SPF50+、运动背心×3、冰袖、藿香正气水(防中暑)、润喉糖(拉歌必备)、姨妈巾鞋垫(290mm夜用)。", source: "过来人血泪总结" },
+  { title: "常备小药箱", category: "健康防疫", tag: "tip", desc: "感冒药、肠胃药、退烧药、创可贴、体温计、驱蚊液、过敏药、眼药水、红糖姜茶/止痛药(女生必备)。", source: "小病小痛不求人" },
+  { title: "心态与规划准备", category: "比东西更重要", tag: "tip", desc: "独立生活能力、人际交往边界感、学习自律(挂科影响评优保研)、提前规划四六级/考证/考研方向。", source: "大学是全新起点" }
+];
+
+const travelData = [
+  {
+    title: "🗺️ 经典5天4晚行程推荐",
+    days: [
+      { day: "Day 1", content: "初识桂林：上午象鼻山→两江四湖夜游(文昌桥段灯光最佳)→正阳步行街吃桂林米粉；下午靖江王府(独秀峰登顶)→东西巷逛吃" },
+      { day: "Day 2", content: "漓江诗画之旅：全天杨堤-兴坪漓江游船→兴坪古镇20元背景打卡→阳朔西街夜游" },
+      { day: "Day 3", content: "阳朔峰林漫游：上午遇龙河竹筏漂流→十里画廊骑行(工农桥-骥马码头段)；下午相公山观日出→印象刘三姐演出(张艺谋导演)" },
+      { day: "Day 4", content: "龙脊梯田探秘：上午金坑大寨徒步(千层天梯→西山韶乐观)→竹筒饭制作体验；下午平安寨梯田→返程桂林" },
+      { day: "Day 5", content: "喀斯特秘境收官：上午银子岩溶洞→古东瀑布攀爬(可踩水嬉戏)；下午返程前采购特产(桂林三宝、荔浦芋头)" }
+    ]
+  },
+  {
+    title: "🍜 必吃美食榜单",
+    foods: [
+      { name: "啤酒鱼", desc: "阳朔大师傅金奖啤酒鱼，用漓江剑骨鱼现杀，配荔浦芋头更解腻" },
+      { name: "桂林米粉", desc: "老东江二两卤菜粉，酸笋+锅烧+炸黄豆三件套，干捞比汤粉更入味" },
+      { name: "荔浦芋头扣肉", desc: "糯叽叽芋头吸饱肉香，非遗美食代表，金龙寨的拔丝芋头也是一绝" },
+      { name: "恭城油茶", desc: "微苦回甘，配炒米、油果，清晨暖胃必备" },
+      { name: "田螺酿", desc: "田螺肉+猪肉+薄荷，阳朔特色'暗黑料理'，意外好吃" },
+      { name: "椿记烧鹅", desc: "桂林老牌粤式酒楼，烧鹅是招牌，榴莲酥、流沙包也很受欢迎" }
+    ]
+  },
+  {
+    title: "🏨 住宿推荐",
+    days: [
+      { day: "桂林市区", content: "两江四湖畔民宿，推荐「隐沫酒店」，交通便利，步行可达正阳步行街和美食街" },
+      { day: "阳朔", content: "遇龙河畔设计师民宿，推荐「霁云上院」，风景绝佳，可让老板代订印象刘三姐门票有折扣" },
+      { day: "龙脊梯田", content: "全景落地窗吊脚楼，推荐「龙脊云逸」，住平安寨或金坑大寨，清晨拍日出" }
+    ]
+  },
+  {
+    title: "🎫 核心景点门票参考",
+    days: [
+      { day: "象鼻山", content: "免费！2025年免费开放，白天看'象山水月'奇观，夜晚灯光秀。訾洲公园可免费看侧面" },
+      { day: "漓江游船", content: "三星游船约215元，四星游船约360元起。杨堤-兴坪段竹筏约150元/人(4小时)" },
+      { day: "两江四湖", content: "日游一江四湖豪华船票90元，夜游豪华船票210元。也可免费步行环湖" },
+      { day: "龙脊梯田", content: "门票约80元，建议包车前往(约200元/车)。4月灌水期如镜，9-10月金黄稻浪" },
+      { day: "芦笛岩", content: "门票82元(含国宾导游讲解)，87版《西游记》取景地，溶洞内禁用闪光灯" },
+      { day: "七星景区", content: "门票55元，含七星岩门票100元。桂林山水文化缩影，骆驼山和七星岩闻名" }
+    ]
+  }
+];
+
+const makeupItems = [
+  { category: "底妆", name: "美宝莲Fit me粉底液(哑光款)", price: "¥70", desc: "油皮亲妈！质地轻薄，遮瑕力中等，吸附油脂长时间保持哑光妆效，百元内性价比之王。", skin: "油皮", rating: "★★★★★" },
+  { category: "底妆", name: "完美日记小黑钻粉底液", price: "¥79", desc: "质地轻薄水润，妆效自然服帖，遮瑕力中等，适合打造清透裸妆，价格亲民。", skin: "所有肤质", rating: "★★★★☆" },
+  { category: "底妆", name: "花西子气垫BB", price: "¥129", desc: "遮瑕力和持妆效果很棒，玉养粉饼控油保湿双管齐下，国风设计颜值爆表。", skin: "油皮/混合", rating: "★★★★☆" },
+  { category: "遮瑕", name: "UNNY遮瑕液", price: "¥39", desc: "滋润不卡纹，有效遮盖黑眼圈等瑕疵，遮瑕同时保持持久度，价格感人。", skin: "所有肤质", rating: "★★★★★" },
+  { category: "定妆", name: "Canmake棉花糖粉饼", price: "¥80", desc: "定妆补妆一键磨皮！自带柔焦效果，控油不错，小巧便携，随身随时补妆。", skin: "油皮/混合", rating: "★★★★★" },
+  { category: "眼影", name: "橘朵多巴胺眼影盘", price: "¥59", desc: "颜色温柔，显色度高，哑光珠光兼备，粉质细腻。新手闭眼入，大地色系百搭不挑皮。", skin: "所有肤质", rating: "★★★★★" },
+  { category: "眼影", name: "珂拉琪限定多巴胺眼影盘", price: "¥89", desc: "9色可玩性超高，日常通勤、派对出街都能驾驭，微米级珠光粉提升服帖度。", skin: "所有肤质", rating: "★★★★☆" },
+  { category: "睫毛膏", name: "Kiss me睫毛膏", price: "¥60", desc: "卷翘持久不晕染是出了名的，轻松刷出太阳花效果，很多人的无限回购款。", skin: "所有肤质", rating: "★★★★★" },
+  { category: "眉笔", name: "极细眉笔(多品牌)", price: "¥9.9", desc: "笔芯极细，适合新手勾勒自然眉形，轻松画出毛流感，持久度也不错。", skin: "所有肤质", rating: "★★★★☆" },
+  { category: "口红", name: "花西子雕花唇釉(雾玫瑰)", price: "¥69", desc: "一抹即显高级雾面感，干皮不卡纹，显色度9.5/10，持久8小时不沾杯。", skin: "干皮友好", rating: "★★★★★" },
+  { category: "口红", name: "橘朵小羊皮口红", price: "¥49", desc: "质地滋润，颜色多样，价格实惠一支用很久。学生党最爱，显白不挑皮。", skin: "所有肤质", rating: "★★★★☆" },
+  { category: "腮红", name: "湿又野(Wet n Wild)腮红", price: "¥30", desc: "显色自然，一颗能用很久，颜色温柔上脸自然，变身'韩剧女主'的秘密武器。", skin: "所有肤质", rating: "★★★★☆" },
+  { category: "护肤", name: "旁氏米粹润白洁面乳", price: "¥20", desc: "温和清洁不刺激，蕴含大米精粹滋润保湿，价格白菜，学生党首选洁面。", skin: "所有肤质", rating: "★★★★★" },
+  { category: "护肤", name: "无印良品敏感肌爽肤水", price: "¥50", desc: "成分温和，不添加酒精、香料，补水保湿舒缓肌肤，敏感肌安心用。", skin: "敏感肌", rating: "★★★★☆" }
+];
+
+// ===== RENDER FUNCTIONS =====
+function renderNovels() {
+  const grid = document.getElementById('novelGrid');
+  grid.innerHTML = novels.map(n => `
+    <div class="card">
+      <div class="card-header">
+        <span class="card-tag tag-${n.tag}">${n.tagText}</span>
+        <div class="card-title">${n.title}</div>
+        <div class="card-author">作者：${n.author}</div>
+        <div class="card-desc">${n.desc}</div>
+      </div>
+      <div class="card-footer">
+        <span class="card-source">${n.source}</span>
+        <span class="card-rating">${n.rating}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderCollege() {
+  const grid = document.getElementById('collegeGrid');
+  grid.innerHTML = collegeItems.map(c => `
+    <div class="card">
+      <div class="card-header">
+        <span class="card-tag tag-${c.tag}">${c.category}</span>
+        <div class="card-title">${c.title}</div>
+        <div class="card-desc">${c.desc}</div>
+      </div>
+      <div class="card-footer">
+        <span class="card-source">${c.source}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderTravel() {
+  const container = document.getElementById('travelContent');
+  container.innerHTML = travelData.map(t => {
+    if (t.days) {
+      return `
+        <div class="travel-card">
+          <div class="travel-card-header">
+            <div class="travel-card-title">${t.title}</div>
+          </div>
+          <div class="travel-card-body">
+            ${t.days.map(d => `
+              <div class="itinerary-day">
+                <div class="day-label">${d.day}</div>
+                <div class="day-content">${d.content}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    } else if (t.foods) {
+      return `
+        <div class="travel-card">
+          <div class="travel-card-header">
+            <div class="travel-card-title">${t.title}</div>
+          </div>
+          <div class="travel-card-body">
+            <div class="food-list">
+              ${t.foods.map(f => `
+                <div class="food-item-card">
+                  <div class="food-name">${f.name}</div>
+                  <div class="food-desc">${f.desc}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    return '';
+  }).join('');
+}
+
+function renderMakeup() {
+  const grid = document.getElementById('makeupGrid');
+  grid.innerHTML = makeupItems.map(m => `
+    <div class="makeup-card">
+      <div class="makeup-header">
+        <div class="makeup-category">${m.category}</div>
+        <div class="makeup-name">${m.name}</div>
+        <div class="makeup-price">${m.price}</div>
+      </div>
+      <div class="makeup-body">
+        <div class="makeup-desc">${m.desc}</div>
+      </div>
+      <div class="makeup-footer">
+        <span class="makeup-skin">${m.skin}</span>
+        <span class="makeup-rating">${m.rating}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ===== NAVIGATION =====
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    item.classList.add('active');
+    document.getElementById(item.dataset.section).classList.add('active');
+  });
+});
+
+// ===== PIG PET SYSTEM =====
+const PIG_STORAGE_KEY = 'pigPetData_v1';
+
+function getPigData() {
+  try {
+    const data = JSON.parse(localStorage.getItem(PIG_STORAGE_KEY));
+    if (data) return data;
+  } catch(e) {}
+  return {
+    checkins: {},
+    streak: 0,
+    totalFood: 0,
+    lastCheckinDate: null
+  };
+}
+
+function savePigData(data) {
+  localStorage.setItem(PIG_STORAGE_KEY, JSON.stringify(data));
+}
+
+function getTodayKey() {
+  const now = new Date();
+  return now.getFullYear() + '-' + (now.getMonth()+1) + '-' + now.getDate();
+}
+
+function getYesterdayKey() {
+  const now = new Date();
+  now.setDate(now.getDate() - 1);
+  return now.getFullYear() + '-' + (now.getMonth()+1) + '-' + now.getDate();
+}
+
+function checkin(type) {
+  const data = getPigData();
+  const today = getTodayKey();
+  
+  if (!data.checkins[today]) {
+    data.checkins[today] = {};
+  }
+  
+  if (data.checkins[today][type]) return;
+  
+  data.checkins[today][type] = true;
+  data.totalFood++;
+  
+  // Check if both tasks done for streak
+  if (data.checkins[today].exercise && data.checkins[today].sleep) {
+    // Check yesterday's streak
+    const yesterday = getYesterdayKey();
+    if (data.checkins[yesterday] && data.checkins[yesterday].exercise && data.checkins[yesterday].sleep) {
+      data.streak++;
+    } else {
+      data.streak = 1;
+    }
+    data.lastCheckinDate = today;
+  }
+  
+  savePigData(data);
+  
+  // Show food animation
+  showFoodAnimation(type === 'exercise' ? '🍎' : '🥐');
+  
+  updatePigUI();
+}
+
+function showFoodAnimation(emoji) {
+  const scene = document.getElementById('pigScene');
+  const food = document.createElement('div');
+  food.className = 'food-item';
+  food.textContent = emoji;
+  food.style.left = (60 + Math.random() * 120) + 'px';
+  food.style.bottom = '40px';
+  scene.appendChild(food);
+  setTimeout(() => food.remove(), 2000);
+}
+
+function getPigState() {
+  const data = getPigData();
+  const today = getTodayKey();
+  const todayCheckins = data.checkins[today] || {};
+  const foodCount = (todayCheckins.exercise ? 1 : 0) + (todayCheckins.sleep ? 1 : 0);
+  
+  // Check if yesterday had no checkins (pig is hungry)
+  const yesterday = getYesterdayKey();
+  const yesterdayCheckins = data.checkins[yesterday] || {};
+  const yesterdayFood = (yesterdayCheckins.exercise ? 1 : 0) + (yesterdayCheckins.sleep ? 1 : 0);
+  
+  let state = 'normal';
+  let mood = 'normal';
+  
+  if (foodCount === 2) {
+    state = 'happy';
+    mood = 'happy';
+  } else if (foodCount === 1) {
+    state = 'normal';
+    mood = 'normal';
+  } else if (yesterdayFood === 0) {
+    state = 'starving';
+    mood = 'sad';
+  } else {
+    state = 'hungry';
+    mood = 'neutral';
+  }
+  
+  return { state, mood, foodCount, data };
+}
+
+function renderPigSvg(mood) {
+  const svg = document.getElementById('pigSvg');
+  
+  // Color variations based on mood
+  const bodyColor = mood === 'happy' ? '#ffb3ba' : mood === 'starving' ? '#d4c4b0' : '#ffc4cc';
+  const cheekColor = mood === 'happy' ? '#ff6b6b' : mood === 'starving' ? '#b0a090' : '#ff8a95';
+  const eyeColor = mood === 'happy' ? 'none' : '#3d3329';
+  const mouthPath = mood === 'happy' 
+    ? 'M 88 128 Q 100 138 112 128' 
+    : mood === 'starving' 
+      ? 'M 88 132 Q 100 126 112 132'
+      : 'M 90 130 Q 100 134 110 130';
+  
+  // Extra elements based on mood
+  const sparkles = mood === 'happy' ? `
+    <text x="50" y="50" font-size="16">✨</text>
+    <text x="145" y="55" font-size="14">✨</text>
+    <text x="160" y="120" font-size="12">💕</text>
+  ` : '';
+  
+  const tears = mood === 'starving' ? `
+    <ellipse cx="78" cy="108" rx="3" ry="6" fill="#7bc4a4" opacity="0.6"/>
+    <ellipse cx="122" cy="108" rx="3" ry="6" fill="#7bc4a4" opacity="0.6"/>
+  ` : '';
+  
+  const sweatDrop = mood === 'normal' && Math.random() > 0.5 ? `
+    <ellipse cx="130" cy="90" rx="3" ry="5" fill="#7bc4db" opacity="0.5"/>
+  ` : '';
+  
+  svg.innerHTML = `
+    <!-- Shadow -->
+    <ellipse cx="100" cy="185" rx="50" ry="8" fill="#000" opacity="0.08"/>
+    
+    <!-- Body -->
+    <ellipse cx="100" cy="130" rx="55" ry="48" fill="${bodyColor}"/>
+    
+    <!-- Legs -->
+    <ellipse cx="75" cy="172" rx="10" ry="12" fill="${bodyColor}"/>
+    <ellipse cx="125" cy="172" rx="10" ry="12" fill="${bodyColor}"/>
+    
+    <!-- Head -->
+    <circle cx="100" cy="80" r="42" fill="${bodyColor}"/>
+    
+    <!-- Ears -->
+    <path d="M 65 50 Q 55 35 62 30 Q 72 35 75 48 Z" fill="${bodyColor}"/>
+    <path d="M 135 50 Q 145 35 138 30 Q 128 35 125 48 Z" fill="${bodyColor}"/>
+    <path d="M 67 48 Q 62 40 66 37 Q 71 40 73 47 Z" fill="#ff9aa2"/>
+    <path d="M 133 48 Q 138 40 134 37 Q 129 40 127 47 Z" fill="#ff9aa2"/>
+    
+    <!-- Snout -->
+    <ellipse cx="100" cy="92" rx="22" ry="16" fill="#ffa0aa"/>
+    <ellipse cx="92" cy="92" rx="4" ry="6" fill="#8b5a4a"/>
+    <ellipse cx="108" cy="92" rx="4" ry="6" fill="#8b5a4a"/>
+    
+    <!-- Eyes -->
+    ${mood === 'happy' 
+      ? `<path d="M 78 75 Q 83 70 88 75" stroke="#3d3329" stroke-width="3" fill="none" stroke-linecap="round"/>
+         <path d="M 112 75 Q 117 70 122 75" stroke="#3d3329" stroke-width="3" fill="none" stroke-linecap="round"/>`
+      : `<circle cx="83" cy="75" r="5" fill="${eyeColor}"/>
+         <circle cx="117" cy="75" r="5" fill="${eyeColor}"/>
+         <circle cx="84" cy="73" r="2" fill="#fff"/>
+         <circle cx="118" cy="73" r="2" fill="#fff"/>`
+    }
+    
+    <!-- Cheeks -->
+    <ellipse cx="72" cy="88" rx="8" ry="6" fill="${cheekColor}" opacity="0.4"/>
+    <ellipse cx="128" cy="88" rx="8" ry="6" fill="${cheekColor}" opacity="0.4"/>
+    
+    <!-- Mouth -->
+    <path d="${mouthPath}" stroke="#3d3329" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    
+    ${tears}
+    ${sweatDrop}
+    ${sparkles}
+  `;
+}
+
+function updatePigUI() {
+  const { state, mood, foodCount, data } = getPigState();
+  const today = getTodayKey();
+  const todayCheckins = data.checkins[today] || {};
+  
+  // Update pig SVG
+  renderPigSvg(mood);
+  
+  // Update status text
+  const statusMap = {
+    happy: '小猪吃饱饱啦~ 开心得冒泡泡！💕',
+    normal: '小猪还算开心，再来一份食物就更棒了~',
+    hungry: '小猪有点饿了... 快去签到投喂吧！',
+    starving: '小猪快饿晕了... 请一定要完成签到啊！😭'
+  };
+  document.getElementById('pigStatus').textContent = statusMap[state];
+  
+  // Update stats
+  document.getElementById('statFood').textContent = foodCount;
+  document.getElementById('statStreak').textContent = data.streak;
+  document.getElementById('statTotal').textContent = data.totalFood;
+  document.getElementById('streakDisplay').textContent = `🔥 连续签到 ${data.streak} 天`;
+  
+  // Update buttons
+  const btnEx = document.getElementById('btnExercise');
+  const btnSl = document.getElementById('btnSleep');
+  
+  if (todayCheckins.exercise) {
+    btnEx.textContent = '已完成 ✓';
+    btnEx.classList.remove('btn-exercise');
+    btnEx.classList.add('btn-done');
+    btnEx.disabled = true;
+  } else {
+    btnEx.textContent = '签到投喂';
+    btnEx.classList.add('btn-exercise');
+    btnEx.classList.remove('btn-done');
+    btnEx.disabled = false;
+  }
+  
+  if (todayCheckins.sleep) {
+    btnSl.textContent = '已完成 ✓';
+    btnSl.classList.remove('btn-sleep');
+    btnSl.classList.add('btn-done');
+    btnSl.disabled = true;
+  } else {
+    btnSl.textContent = '签到投喂';
+    btnSl.classList.add('btn-sleep');
+    btnSl.classList.remove('btn-done');
+    btnSl.disabled = false;
+  }
+  
+  // Update badge
+  const badge = document.getElementById('pigBadge');
+  if (foodCount === 0) {
+    badge.textContent = '!';
+    badge.style.background = '#ff6b6b';
+  } else if (foodCount === 1) {
+    badge.textContent = '1';
+    badge.style.background = '#e8943b';
+  } else {
+    badge.textContent = '2';
+    badge.style.background = '#3ba665';
+  }
+}
+
+// ===== INIT =====
+function formatDate(d) {
+  const months = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+  const days = ['周日','周一','周二','周三','周四','周五','周六'];
+  return `${d.getFullYear()}年${months[d.getMonth()]}${d.getDate()}日 ${days[d.getDay()]}`;
+}
+
+function init() {
+  const now = new Date();
+  document.getElementById('todayDate').textContent = formatDate(now);
+  document.getElementById('pigDate').textContent = formatDate(now);
+  
+  renderNovels();
+  renderCollege();
+  renderTravel();
+  renderMakeup();
+  updatePigUI();
+  
+  // Auto-check date change at midnight
+  setInterval(() => {
+    const current = new Date();
+    const stored = document.getElementById('pigDate').textContent;
+    const newDate = formatDate(current);
+    if (stored !== newDate) {
+      document.getElementById('pigDate').textContent = newDate;
+      document.getElementById('todayDate').textContent = newDate;
+      updatePigUI();
+    }
+  }, 60000);
+}
+
+init();
+</script>
+</body>
+</html>
